@@ -1,7 +1,7 @@
 import "./App.css";
 
 function App() {
-  return <>hello world</>;
+  return <>dna-hamiltonian-sim</>;
 }
 
 export default App;
