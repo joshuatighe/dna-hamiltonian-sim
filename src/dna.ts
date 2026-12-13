@@ -10,6 +10,7 @@ class Strand {
   }
 }
 
+// Get the complimentary sequence of a sequence ("ATCG" -> "TAGC")
 const getComplimentary = (sequence: string) => {
   let complimentary = "";
 
@@ -33,20 +34,62 @@ const getComplimentary = (sequence: string) => {
   return complimentary;
 };
 
+// Generate a random sequence with a specified length
+const generateRandomSequence = (length: number) => {
+  let sequence = "";
+
+  for (let i = 0; i < length; i++) {
+    const n = Math.floor(Math.random() * 4);
+    switch (n) {
+      case 0:
+        sequence += "A";
+        break;
+      case 1:
+        sequence += "T";
+        break;
+      case 2:
+        sequence += "C";
+        break;
+      case 3:
+        sequence += "G";
+        break;
+    }
+  }
+
+  return sequence;
+};
+
+// Check if two strands are complimentary ("ATCG", "TAGC" -> true)
 const checkIfComplementary = (s1: Strand, s2: Strand) =>
   getComplimentary(s1.sequence) == s2.sequence;
+
+// Generates an edge strand ("ATCG", "TAGC" -> "GCAT")
 const generateEdge = (s1: Strand, s2: Strand) => {
   const sequence = getComplimentary(s1.secondHalf) + getComplimentary(s2.firstHalf);
 
   return new Strand(sequence);
 };
 
-const s1 = new Strand("ATCG");
-const s2 = new Strand("TAGC");
+class Vertex {
+  id: number;
+  strand: Strand;
+  edges: Vertex[] = [];
 
-console.log(checkIfComplementary(s1, s2));
-console.log(s1.firstHalf);
-console.log(s2.secondHalf);
+  constructor(id: number, strand: Strand, edges: Vertex[]) {
+    this.id = id;
+    this.strand = strand;
+    this.edges = edges;
+  }
+}
 
-const s12 = generateEdge(s1, s2);
-console.log(s12.sequence);
+class Graph {
+  vertices: Vertex[];
+  start: Vertex;
+  end: Vertex;
+
+  constructor(vertices: Vertex[], start: Vertex, end: Vertex) {
+    this.vertices = vertices;
+    this.start = start;
+    this.end = end;
+  }
+}
