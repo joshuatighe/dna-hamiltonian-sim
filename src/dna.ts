@@ -100,12 +100,13 @@ export class Graph {
 }
 
 // Hamiltonian path checker functions
-const startAndEndVertexCorrect = (path: Vertex[], graph: Graph) =>
+export const startAndEndVertexCorrect = (path: Vertex[], graph: Graph) =>
   path[0] == graph.start && path.at(-1) == graph.end;
 
-const hasCorrectLength = (path: Vertex[], graph: Graph) => path.length == graph.vertices.length;
+export const hasCorrectLength = (path: Vertex[], graph: Graph) =>
+  path.length == graph.vertices.length;
 
-const visitsEveryVertex = (path: Vertex[], graph: Graph) => {
+export const visitsEveryVertex = (path: Vertex[], graph: Graph) => {
   for (const vertex of graph.vertices) {
     if (!path.includes(vertex)) return false;
   }
