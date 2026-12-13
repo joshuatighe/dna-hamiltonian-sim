@@ -70,14 +70,20 @@ export const generateEdge = (s1: Strand, s2: Strand) => {
   return new Strand(sequence);
 };
 
+export type Edge = { to: Vertex; strand: Strand };
+
 export class Vertex {
   id: number;
   strand: Strand;
-  edges: Vertex[] = [];
+  edges: Edge[] = [];
 
   constructor(id: number, strand: Strand) {
     this.id = id;
     this.strand = strand;
+  }
+
+  addEdge(to: Vertex) {
+    this.edges.push({ to, strand: generateEdge(this.strand, to.strand) });
   }
 }
 
