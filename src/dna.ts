@@ -70,7 +70,7 @@ export const generateEdge = (s1: Strand, s2: Strand) => {
   return new Strand(sequence);
 };
 
-export type Edge = { to: Vertex; strand: Strand };
+export type Edge = { from: Vertex; to: Vertex; strand: Strand };
 
 export class Vertex {
   id: number;
@@ -83,7 +83,7 @@ export class Vertex {
   }
 
   addEdge(to: Vertex) {
-    this.edges.push({ to, strand: generateEdge(this.strand, to.strand) });
+    this.edges.push({ from: this, to, strand: generateEdge(this.strand, to.strand) });
   }
 }
 
@@ -97,7 +97,38 @@ export class Graph {
     this.start = start;
     this.end = end;
   }
+
+  // Every edge in the graph
+  getAllEdges() {
+    return this.vertices.flatMap((v) => v.edges);
+  }
 }
+
+// A piece floating in the tube is either a vertex strand or an edge strand
+export type Piece = Vertex | Edge;
+
+// Chain of pieces alternating vertex and edge
+export type Fragment = Piece[];
+
+// Check if fragment b can attach to the end of fragment a
+export const canJoin = (a: Fragment, b: Fragment) => {
+  const last = a.at(-1)!;
+  const first = b[0];
+
+  // a ends with vertex u, b starts with an edge leaving u
+  if (last instanceof Vertex && !(first instanceof Vertex)) return first.from === last;
+
+  // a ends with an edge into v, b starts with v
+  if (!(last instanceof Vertex) && first instanceof Vertex) return last.to === first;
+
+  return false;
+};
+
+// Attach fragment b to the end of fragment a
+export const join = (a: Fragment, b: Fragment): Fragment => [...a, ...b];
+
+// Get the vertices (top strand) of a fragment, in order
+export const fragmentToPath = (f: Fragment) => f.filter((p): p is Vertex => p instanceof Vertex);
 
 // Hamiltonian path checker functions
 export const startAndEndVertexCorrect = (path: Vertex[], graph: Graph) =>
