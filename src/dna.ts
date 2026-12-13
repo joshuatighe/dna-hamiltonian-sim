@@ -93,6 +93,7 @@ export class Graph {
   }
 }
 
+// Hamiltonian path checker functions
 const startAndEndVertexCorrect = (path: Vertex[], graph: Graph) =>
   path[0] == graph.start && path.at(-1) == graph.end;
 
