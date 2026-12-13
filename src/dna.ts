@@ -75,10 +75,9 @@ export class Vertex {
   strand: Strand;
   edges: Vertex[] = [];
 
-  constructor(id: number, strand: Strand, edges: Vertex[]) {
+  constructor(id: number, strand: Strand) {
     this.id = id;
     this.strand = strand;
-    this.edges = edges;
   }
 }
 
@@ -93,3 +92,21 @@ export class Graph {
     this.end = end;
   }
 }
+
+const startAndEndVertexCorrect = (path: Vertex[], graph: Graph) =>
+  path[0] == graph.start && path.at(-1) == graph.end;
+
+const hasCorrectLength = (path: Vertex[], graph: Graph) => path.length == graph.vertices.length;
+
+const visitsEveryVertex = (path: Vertex[], graph: Graph) => {
+  for (const vertex of graph.vertices) {
+    if (!path.includes(vertex)) return false;
+  }
+
+  return true;
+};
+
+export const isHamiltonianPath = (path: Vertex[], graph: Graph) =>
+  startAndEndVertexCorrect(path, graph) &&
+  hasCorrectLength(path, graph) &&
+  visitsEveryVertex(path, graph);
