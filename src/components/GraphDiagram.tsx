@@ -12,14 +12,23 @@ const toward = (a: Point, b: Point, dist: number): Point => {
   return { x: a.x + (dx / len) * dist, y: a.y + (dy / len) * dist };
 };
 
-// Bend reciprocal edges in opposite directions to separate the arrows.
-const edgePath = (e: Edge, positions: Point[]) => {
+const edgePath = (e: Edge, { positions, preset }: GraphSetup) => {
   const p = positions[e.from.id];
   const q = positions[e.to.id];
   const dx = q.x - p.x;
   const dy = q.y - p.y;
   const len = Math.hypot(dx, dy) || 1;
   const reciprocal = e.to.edges.some((x) => x.to === e.from);
+  // Match Figure 1's parallel arrows on 1 ↔ 2 and 2 ↔ 3.
+  if (reciprocal && preset === "adleman") {
+    const offset = e.from.id === 1 || e.to.id === 1 ? 5 : -5;
+    const s = toward(p, q, R + 6);
+    const t = toward(q, p, R + 9);
+    const ox = (-dy / len) * offset;
+    const oy = (dx / len) * offset;
+    return `M${s.x + ox},${s.y + oy} L${t.x + ox},${t.y + oy}`;
+  }
+
   const bend = reciprocal ? 33 : 0;
   const c = { x: (p.x + q.x) / 2 + (-dy / len) * bend, y: (p.y + q.y) / 2 + (dx / len) * bend };
   const s = toward(p, c, R + 6);
@@ -85,7 +94,7 @@ export function GraphDiagram({ setup, highlight }: Props) {
         hlIndex.has(e) ? null : (
           <path
             key={i}
-            d={edgePath(e, positions)}
+            d={edgePath(e, setup)}
             className={dimmed ? "edge edge-dim" : "edge"}
             markerEnd={`url(#${uid}-arrow)`}
           />
@@ -95,7 +104,7 @@ export function GraphDiagram({ setup, highlight }: Props) {
       {[...hlIndex].map(([e, i]) => (
         <path
           key={`hl-${i}`}
-          d={edgePath(e, positions)}
+          d={edgePath(e, setup)}
           className="edge edge-hl"
           pathLength={1}
           style={{ animationDelay: `${i * 0.28}s` }}

@@ -34,8 +34,8 @@ export const PRESETS: { id: PresetId; name: string; blurb: string }[] = [
   },
   {
     id: "adleman",
-    name: "Adleman-style",
-    blurb: "Inspired by Adleman’s 1994 experiment. Watch for the loop between 2 and 3.",
+    name: "Adleman (1994)",
+    blurb: "The directed graph from Figure 1 of Adleman’s 1994 paper.",
   },
   {
     id: "random",
@@ -92,30 +92,36 @@ const warmup = () =>
     ],
   );
 
+// Figure 1, Molecular Computation of Solutions to Combinatorial Problems.
+// https://doi.org/10.1126/science.7973651
 const adleman = () =>
   build(
     "adleman",
     7,
     [
       [0, 1],
+      [0, 3],
+      [0, 6],
       [1, 2],
-      [2, 3],
-      [3, 4],
-      [4, 5],
-      [5, 6],
-      [0, 2],
       [1, 3],
+      [2, 1],
+      [2, 3],
       [3, 2],
-      [4, 6],
+      [3, 4],
+      [4, 1],
+      [4, 5],
+      [5, 1],
+      [5, 2],
+      [5, 6],
     ],
     [
-      { x: 55, y: 170 },
-      { x: 175, y: 64 },
-      { x: 175, y: 276 },
-      { x: 300, y: 170 },
-      { x: 425, y: 64 },
-      { x: 425, y: 276 },
-      { x: 545, y: 170 },
+      { x: 50, y: 195 },
+      { x: 463, y: 78 },
+      { x: 173, y: 300 },
+      { x: 140, y: 81 },
+      { x: 297, y: 40 },
+      { x: 424, y: 300 },
+      { x: 550, y: 195 },
     ],
   );
 
