@@ -62,7 +62,7 @@ export const drawFragment = (
 
 export const drawTube = (
   ctx: CanvasRenderingContext2D,
-  sim: TubeSim,
+  sim: Pick<TubeSim, "particles" | "flashes">,
   dpr: number,
   hoverId: number | null,
   peek: boolean,

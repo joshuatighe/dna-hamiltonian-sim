@@ -836,173 +836,116 @@ dialog p {
 }
 
 /* ---------- stage 3: filter ---------- */
-.filter-head h2 {
-  font-size: 1.2rem;
-}
-.filter-num::before {
-  content: "0";
-}
-.filter-card-off .filter-num {
-  color: var(--muted);
-}
-.filter-card-off .filter-visual {
-  opacity: 0.65;
-}
-.filter-lists > div {
-  border-top: 1px solid var(--rule);
-  padding-top: 12px;
-}
-.dot-legend {
-  padding-top: 12px;
-  border-top: 1px solid var(--rule);
-}
 
-.funnel {
-  display: flex;
-  align-items: center;
-  justify-content: space-evenly;
-  gap: 8px;
-  margin-bottom: 20px;
-}
-
-.funnel-pair {
-  display: contents;
-}
-
-.funnel-step {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 72px;
-  transition: opacity 0.3s;
-}
-
-.funnel-pending {
-  color: var(--muted);
-}
-
-.funnel-num {
-  font: 2rem var(--mono);
-  letter-spacing: -0.045em;
-}
-
-.funnel-label {
-  font-size: 0.72rem;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.funnel-arrow {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  font-size: 1.4rem;
-  line-height: 1;
-}
-
-.funnel-arrow-label {
-  font-size: 0.65rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.funnel-actions {
+.filter-actions,
+.filter-status {
   display: flex;
   gap: 8px;
   align-items: center;
-  flex-shrink: 0;
 }
 
-.dot-pool canvas {
-  display: block;
-  width: 100%;
-}
-
-.dot-legend {
-  display: flex;
+.filter-actions {
   flex-wrap: wrap;
-  gap: 6px 18px;
-  font-size: 0.8rem;
-  margin-top: 10px;
 }
 
-.dot {
-  display: inline-block;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  margin-right: 4px;
+.filter-actions .btn-primary {
+  min-width: 154px;
+  justify-content: space-between;
 }
 
-.filter-cards {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 32px;
-  align-items: start;
+.filter-status {
+  min-height: 38px;
+  margin-bottom: 16px;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
 }
 
-.filter-card {
-  background: none;
-  border: 0;
-  border-top: 2px solid var(--filter);
-  border-radius: 0;
-  padding: 18px 0;
+.filter-status strong {
+  color: var(--text);
+  font: 1.5rem var(--mono);
+  margin-right: 3px;
 }
 
-.filter-card-off {
-  border-color: var(--rule);
+.filter-status span + span {
+  text-align: right;
 }
 
-.filter-head {
+.frozen-tube {
+  cursor: default;
+}
+
+.frozen-tube canvas {
+  object-fit: contain;
+}
+
+.frozen-tube canvas + canvas {
+  position: absolute;
+  inset: 0;
+  animation: filter-out 0.65s ease-out forwards;
+}
+
+@keyframes filter-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frozen-tube canvas + canvas {
+    display: none;
+  }
+}
+
+.filter-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.filter-steps li[aria-current="step"] {
+  border-color: var(--accent);
+}
+
+.filter-steps > li {
+  border-top: 1px solid var(--rule);
+  padding: 20px 0;
+}
+
+.filter-steps h2 {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
-  flex-wrap: wrap;
-}
-
-.filter-num {
-  color: var(--filter);
-  font: 1rem var(--mono);
-}
-
-.filter-counts {
-  margin-left: auto;
-  font: 0.85rem var(--mono);
-  white-space: nowrap;
-  color: var(--muted);
-}
-
-.filter-counts b {
-  color: var(--text);
-  font-size: 1.1rem;
-}
-
-.lab-text {
-  font-size: 0.94rem;
-}
-
-.model-text {
-  font-size: 0.94rem;
-  color: var(--text);
-  margin-top: 10px;
-}
-
-.filter-visual {
-  display: flex;
-  justify-content: center;
-  margin: 12px 0;
-  min-height: 60px;
-}
-
-.filter-lists {
-  display: grid;
   gap: 12px;
+  font-size: 1.15rem;
+  margin-bottom: 8px;
 }
 
-.filter-wait {
-  text-align: center;
+.filter-steps h2 span {
+  font: 0.9rem var(--mono);
+  color: var(--muted);
+}
+
+.filter-steps [aria-current="step"] h2 span {
+  color: var(--accent);
+}
+
+.filter-steps p {
+  font-size: 0.94rem;
+}
+
+.filter-steps summary {
+  cursor: pointer;
+  margin-top: 10px;
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.filter-steps summary:hover {
+  color: var(--accent);
+}
+.filter-steps h4 {
+  margin-top: 16px;
 }
 
 .group-list {
@@ -1048,117 +991,6 @@ dialog p {
 .group-strand {
   grid-area: strand;
   overflow: hidden;
-}
-
-.primers {
-  display: grid;
-  gap: 8px;
-  width: 100%;
-}
-
-.primers > div {
-  display: flex;
-  flex-direction: column;
-  background: var(--paper);
-  border-radius: 8px;
-  padding: 6px 10px;
-}
-
-.primer-label {
-  font-size: 0.72rem;
-  color: var(--muted);
-}
-
-.primers code {
-  font-size: 0.8rem;
-  letter-spacing: 0.04em;
-}
-
-.gel {
-  width: 100%;
-  max-width: 280px;
-}
-
-.gel-slab {
-  fill: #30312d;
-  stroke: #595a54;
-}
-
-.gel-head {
-  font-size: 9px;
-  fill: var(--muted);
-  text-anchor: middle;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
-.gel-well {
-  fill: #161614;
-  stroke: #595a54;
-}
-
-.gel-ladder {
-  fill: #b9baab;
-}
-
-.gel-tick {
-  font-size: 8px;
-  fill: var(--muted);
-  text-anchor: end;
-  font-family: var(--mono);
-}
-
-.gel-band {
-  fill: #fff1ae;
-}
-
-.gel-cut {
-  fill: none;
-  stroke: var(--filter);
-  stroke-width: 1.5;
-  stroke-dasharray: 4 3;
-}
-
-.gel-cut-label {
-  font-size: 9px;
-  fill: var(--filter);
-  font-weight: 600;
-}
-
-.gel-pole {
-  font-size: 12px;
-  fill: var(--muted);
-  text-anchor: middle;
-}
-
-.beads {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  justify-content: center;
-}
-
-.bead {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-}
-
-.bead-ball {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 3px solid;
-  display: grid;
-  place-items: center;
-  font-size: 0.72rem;
-  font-weight: 600;
-}
-
-.bead code {
-  font-size: 0.6rem;
-  color: var(--muted);
 }
 
 /* ---------- stage 4: result ---------- */
@@ -1293,9 +1125,6 @@ dialog p {
   .tube-toolbar {
     justify-content: flex-start;
   }
-  .filter-cards {
-    gap: 20px;
-  }
 }
 @media (max-width: 960px) {
   .stage-graph,
@@ -1328,18 +1157,13 @@ dialog p {
   .inspector {
     grid-column: 1/-1;
   }
-  .filter-cards {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .filter-lists {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .filter-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
   }
   .result-graph {
     max-width: 620px;
-  }
-  .funnel-actions {
-    flex-wrap: wrap;
-    flex-shrink: 1;
   }
   .stage-head {
     flex-wrap: wrap;
@@ -1406,30 +1230,14 @@ dialog p {
     gap: 4px;
   }
   .tube-side,
-  .filter-lists {
+  .filter-steps {
     grid-template-columns: minmax(0, 1fr);
   }
-  .funnel-card,
+  .filter-steps {
+    gap: 0;
+  }
   .stage-result .card {
     padding: 14px;
-  }
-  .funnel {
-    gap: 2px;
-    justify-content: space-between;
-  }
-  .funnel-label {
-    text-transform: none;
-    letter-spacing: 0;
-    text-align: center;
-  }
-  .funnel-step {
-    min-width: 0;
-  }
-  .funnel-num {
-    font-size: 1.35rem;
-  }
-  .funnel-arrow-label {
-    display: none;
   }
   .readout-head {
     flex-wrap: wrap;
@@ -1497,7 +1305,20 @@ dialog p {
     width: 100%;
     justify-content: space-between;
   }
-  .funnel-actions .btn {
+  .filter-status {
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+  .filter-status span + span {
+    display: none;
+  }
+  .filter-status strong {
+    font-size: 1.15rem;
+  }
+  .filter-actions .btn-primary {
+    min-width: 0;
+  }
+  .filter-actions .btn {
     min-height: 40px;
     gap: 6px;
     font-size: 0.85rem;

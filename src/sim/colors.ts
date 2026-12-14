@@ -37,6 +37,4 @@ export const edgeHalfColor = (id: number) => {
   return shade;
 };
 
-// One colour per filter stage (PCR, gel, affinity) and one for survivors
-export const FILTER_COLORS = ["#bd5138", "#a47018", "#72589c"];
 export const SURVIVOR_COLOR = "#147264";

@@ -4,7 +4,7 @@ import { canJoin, fragmentToPath, Vertex, type Fragment, type Graph } from "../d
 import { SURVIVOR_COLOR, vertexColor } from "../sim/colors.ts";
 import type { GraphSetup } from "../sim/graphs.ts";
 import { drawTube } from "../sim/render.ts";
-import { strandCounts, TubeSim, type TubeStats } from "../sim/tube.ts";
+import { strandCounts, TubeSim, type TubeSnapshot, type TubeStats } from "../sim/tube.ts";
 import { FragmentStrand } from "./FragmentStrand.tsx";
 import { PathChips } from "./PathChips.tsx";
 
@@ -20,7 +20,7 @@ interface Props {
   onBalancedChange: (b: boolean) => void;
   speed: number;
   onSpeedChange: (s: number) => void;
-  onFinish: (pool: Fragment[]) => void;
+  onFinish: (snapshot: TubeSnapshot) => void;
 }
 
 // What can stick to each end of a fragment, according to canJoin
@@ -196,7 +196,9 @@ export function TubeStage({
 
   const finish = () => {
     const sim = simRef.current;
-    if (sim) onFinish(sim.fragments());
+    if (!sim) return;
+    playingRef.current = false;
+    onFinish(sim.snapshot());
   };
 
   const V = graph.vertices.length;

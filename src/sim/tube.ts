@@ -31,6 +31,12 @@ export interface Particle {
   len: number;
 }
 
+export interface TubeSnapshot {
+  width: number;
+  height: number;
+  particles: Particle[];
+}
+
 export interface Flash {
   x: number;
   y: number;
@@ -181,8 +187,13 @@ export class TubeSim {
     }
   }
 
-  fragments(): Fragment[] {
-    return this.particles.map((p) => p.fragment);
+  snapshot(): TubeSnapshot {
+    // Copy the moving particles but retain the fragments and their vertex identities.
+    return {
+      width: this.width,
+      height: this.height,
+      particles: this.particles.map((p) => ({ ...p })),
+    };
   }
 
   resize(width: number, height: number) {

@@ -8,6 +8,7 @@ import { Stepper } from "./components/Stepper.tsx";
 import { TubeStage } from "./components/TubeStage.tsx";
 import type { Fragment } from "./dna.ts";
 import { buildSetup, type GraphSetup, type PresetId } from "./sim/graphs.ts";
+import type { TubeSnapshot } from "./sim/tube.ts";
 import type { Stage } from "./stages.ts";
 
 function App() {
@@ -17,13 +18,13 @@ function App() {
   const [copies, setCopies] = useState(100);
   const [balanced, setBalanced] = useState(true);
   const [speed, setSpeed] = useState(2);
-  const [pool, setPool] = useState<Fragment[] | null>(null);
+  const [snapshot, setSnapshot] = useState<TubeSnapshot | null>(null);
   const [survivors, setSurvivors] = useState<Fragment[] | null>(null);
 
   const goTo = (next: Stage) => {
     // A new visit to the tube starts a fresh tube, so drop the old results
     if (next === "tube" || next === "graph") {
-      setPool(null);
+      setSnapshot(null);
       setSurvivors(null);
     }
     if (next === "filter") setSurvivors(null);
@@ -33,7 +34,7 @@ function App() {
 
   const choosePreset = (id: PresetId) => {
     setSetup(buildSetup(id));
-    setPool(null);
+    setSnapshot(null);
     setSurvivors(null);
   };
 
@@ -46,7 +47,12 @@ function App() {
         </div>
         <Stepper
           stage={stage}
-          reachable={{ graph: true, tube: true, filter: pool !== null, result: survivors !== null }}
+          reachable={{
+            graph: true,
+            tube: true,
+            filter: snapshot !== null,
+            result: survivors !== null,
+          }}
           onSelect={goTo}
         />
         <button className="notes-link" onClick={() => notes.current?.showModal()}>
@@ -101,18 +107,18 @@ function App() {
             onBalancedChange={setBalanced}
             speed={speed}
             onSpeedChange={setSpeed}
-            onFinish={(fragments) => {
-              setPool(fragments);
+            onFinish={(tube) => {
+              setSnapshot(tube);
               setSurvivors(null);
               setStage("filter");
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
           />
         )}
-        {stage === "filter" && pool && (
+        {stage === "filter" && snapshot && (
           <FilterStage
             graph={setup.graph}
-            pool={pool}
+            snapshot={snapshot}
             onBack={() => goTo("tube")}
             onResult={(s) => {
               setSurvivors(s);
@@ -121,11 +127,11 @@ function App() {
             }}
           />
         )}
-        {stage === "result" && survivors && pool && (
+        {stage === "result" && survivors && snapshot && (
           <ResultStage
             setup={setup}
             survivors={survivors}
-            poolSize={pool.length}
+            poolSize={snapshot.particles.length}
             copies={copies}
             onBackToTube={() => goTo("tube")}
             onMoreCopies={() => {
