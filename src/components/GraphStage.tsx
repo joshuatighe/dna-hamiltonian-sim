@@ -15,6 +15,10 @@ interface Props {
 // corresponding vertex halves, including when the diagram scales down.
 function Bridge({ edge }: { edge: Edge }) {
   const { from, to, strand } = edge;
+  const inset = 10;
+  const pitch = (200 - 2 * inset) / (from.strand.sequence.length - 1);
+  const baseX = (vertex: number, column: number) => vertex * 200 + inset + column * pitch;
+  const edgeOffset = (vertex: number) => (vertex === 0 ? from.strand.firstHalf.length : 0);
   return (
     <svg
       viewBox="0 0 400 114"
@@ -37,21 +41,21 @@ function Bridge({ edge }: { edge: Edge }) {
             fillOpacity=".16"
           />
           <rect
-            x={101 + i * 100}
+            x={baseX(i, edgeOffset(i)) - inset + 2}
             y="66"
-            width="98"
+            width={196 - from.strand.firstHalf.length * pitch}
             height="26"
             rx="3"
             fill={vertexColor(v.id)}
             fillOpacity=".25"
           />
           {Array.from(v.strand.sequence, (base, j) => (
-            <text key={j} x={5 + i * 200 + j * 10} y="40">
+            <text key={j} x={baseX(i, j)} y="40">
               {base}
             </text>
           ))}
           {Array.from(i ? strand.secondHalf : strand.firstHalf, (base, j) => (
-            <g key={j} transform={`translate(${105 + i * 100 + j * 10},0)`}>
+            <g key={j} transform={`translate(${baseX(i, edgeOffset(i) + j)},0)`}>
               <path d="M0 50v14" stroke="currentColor" opacity=".42" />
               <text y="84">{base}</text>
             </g>
