@@ -41,7 +41,7 @@ function App() {
       <header className="app-head">
         <div className="brand">
           <img src="/helix.svg" width="32" height="36" alt="" />
-          Adleman’s Tube
+          dna-hamiltonian-sim
         </div>
         <Stepper
           stage={stage}
