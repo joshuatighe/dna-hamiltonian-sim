@@ -1,0 +1,77 @@
+:root {
+  --bg: #090d1a;
+  --bg-2: #0e1426;
+  --panel: #121a2f;
+  --panel-2: #172038;
+  --border: #233052;
+  --border-2: #2f3d66;
+  --text: #e7ecf7;
+  --muted: #8d99b8;
+  --accent: #63e6be;
+  --accent-2: #74c0fc;
+  --start: #63e6be;
+  --end: #ffa8a8;
+  --radius: 14px;
+  --mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+
+  color-scheme: dark;
+  font-family: Inter, "SF Pro Text", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(116, 192, 252, 0.08), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgba(99, 230, 190, 0.07), transparent 60%), var(--bg);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: 1.15rem;
+}
+
+h3 {
+  font-size: 0.95rem;
+  margin-bottom: 8px;
+}
+
+h4 {
+  font-size: 0.85rem;
+  margin-bottom: 6px;
+}
+
+p {
+  margin: 6px 0;
+}
+
+code,
+pre {
+  font-family: var(--mono);
+}
+
+code {
+  font-size: 0.85em;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
