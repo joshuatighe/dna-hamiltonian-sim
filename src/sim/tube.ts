@@ -151,6 +151,23 @@ const segSegDist2 = (
   return dx * dx + dy * dy;
 };
 
+// The particle under a point, if any
+export function hitTest(particles: Particle[], x: number, y: number): Particle | null {
+  let best: Particle | null = null;
+  let bestD = (RADIUS + 3) ** 2;
+  for (const p of particles) {
+    const h = Math.max(0, p.len / 2 - RADIUS);
+    const c = Math.cos(p.angle) * h;
+    const s = Math.sin(p.angle) * h;
+    const d = segSegDist2(p.x - c, p.y - s, p.x + c, p.y + s, x, y, x, y);
+    if (d < bestD) {
+      bestD = d;
+      best = p;
+    }
+  }
+  return best;
+}
+
 export class TubeSim {
   graph: Graph;
   particles: Particle[] = [];
@@ -256,23 +273,6 @@ export class TubeSim {
       histogram,
       recentJoins: this.joins - since.joins,
     };
-  }
-
-  // The particle under a point, if any
-  hitTest(x: number, y: number): Particle | null {
-    let best: Particle | null = null;
-    let bestD = (RADIUS + 3) ** 2;
-    for (const p of this.particles) {
-      const h = Math.max(0, p.len / 2 - RADIUS);
-      const c = Math.cos(p.angle) * h;
-      const s = Math.sin(p.angle) * h;
-      const d = segSegDist2(p.x - c, p.y - s, p.x + c, p.y + s, x, y, x, y);
-      if (d < bestD) {
-        bestD = d;
-        best = p;
-      }
-    }
-    return best;
   }
 
   private make(

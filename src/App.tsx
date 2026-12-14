@@ -1,6 +1,5 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import "./App.css";
-import { Icon } from "./components/Icon.tsx";
 import { FilterStage } from "./components/FilterStage.tsx";
 import { GraphStage } from "./components/GraphStage.tsx";
 import { ResultStage } from "./components/ResultStage.tsx";
@@ -12,7 +11,6 @@ import type { TubeSnapshot } from "./sim/tube.ts";
 import type { Stage } from "./stages.ts";
 
 function App() {
-  const notes = useRef<HTMLDialogElement>(null);
   const [setup, setSetup] = useState<GraphSetup>(() => buildSetup("adleman"));
   const [stage, setStage] = useState<Stage>("graph");
   const [copies, setCopies] = useState(100);
@@ -55,44 +53,7 @@ function App() {
           }}
           onSelect={goTo}
         />
-        <button className="notes-link" onClick={() => notes.current?.showModal()}>
-          <Icon name="book" />
-          Experiment guide
-        </button>
       </header>
-      <dialog ref={notes} aria-labelledby="guide-title">
-        <div className="dialog-head">
-          <h2 id="guide-title">Experiment guide</h2>
-          <button className="tool" aria-label="Close guide" onClick={() => notes.current?.close()}>
-            <Icon name="close" />
-          </button>
-        </div>
-        <p>
-          Adleman’s Tube simulates a search for a Hamiltonian path. You need to follow the arrows
-          from start to end and visit every vertex exactly once.
-        </p>
-        <h3>Graph</h3>
-        <p>
-          Choose a graph and inspect the strands. Each vertex gets 20 random bases. An edge joins
-          two vertices by matching the last 10 bases of one and the first 10 of the next.
-        </p>
-        <h3>Tube</h3>
-        <p>
-          Watch fragments collide and join. The simulation decides which ends fit using the graph’s
-          connections. Pause to inspect a fragment or use Peek to spot complete paths. Changing the
-          mix or copy count starts a fresh tube.
-        </p>
-        <h3>Filter</h3>
-        <p>
-          Stop the tube to check the endpoints, path length and presence of every vertex. Run each
-          filter separately to see which paths it removes.
-        </p>
-        <h3>Result</h3>
-        <p>
-          Compare the surviving paths and read their DNA sequences. Every preset has a solution, but
-          a run can miss it. Try again with more copies or let the tube run longer.
-        </p>
-      </dialog>
 
       <main>
         {stage === "graph" && (

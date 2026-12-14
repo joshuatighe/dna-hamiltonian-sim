@@ -11,7 +11,6 @@
   min-height: 76px;
 }
 .brand,
-.notes-link,
 .stepper,
 .step,
 .btn,
@@ -31,15 +30,6 @@
   font-size: 1.35rem;
   letter-spacing: -0.045em;
   font-weight: 600;
-}
-.notes-link {
-  justify-self: end;
-  gap: 9px;
-  font-size: 0.92rem;
-  color: var(--muted);
-}
-.notes-link:hover {
-  color: var(--text);
 }
 .stepper {
   gap: clamp(20px, 3.3vw, 58px);
@@ -130,35 +120,21 @@
 .toolbar-spacer {
   flex: 1;
 }
-dialog {
-  width: min(92%, 510px);
+.graph-dialog {
+  width: min(94%, 1200px, 134vh);
   max-height: 90dvh;
   border: none;
   border-radius: 10px;
-  padding: 26px;
+  padding: 0;
   color: var(--text);
 }
-dialog::backdrop {
+.graph-dialog::backdrop {
   background: #1d1e1bc2;
 }
 .dialog-head {
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 16px;
-}
-dialog h3 {
-  margin: 20px 0 4px;
-}
-dialog p {
-  font-size: 0.95rem;
-}
-.graph-dialog {
-  width: min(94%, 1200px, 134vh);
-  padding: 0;
-}
-.graph-dialog .dialog-head {
   padding: 14px 20px;
-  margin: 0;
 }
 .graph-dialog .plot {
   border-bottom: 0;
@@ -872,10 +848,6 @@ dialog p {
   text-align: right;
 }
 
-.frozen-tube {
-  cursor: default;
-}
-
 .frozen-tube canvas {
   object-fit: contain;
 }
@@ -910,7 +882,12 @@ dialog p {
 
 .filter-steps > li {
   border-top: 1px solid var(--rule);
-  padding: 20px 0;
+  padding: 12px 0;
+}
+
+.filter-side .inspector {
+  border-top: 1px solid var(--rule);
+  padding-block: 14px 0;
 }
 
 .filter-steps h2 {
@@ -1157,7 +1134,11 @@ dialog p {
   .inspector {
     grid-column: 1/-1;
   }
+  .filter-side .inspector {
+    order: -1;
+  }
   .filter-steps {
+    grid-column: 1/-1;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 18px;
@@ -1174,9 +1155,6 @@ dialog p {
   .brand {
     font-size: 1.17rem;
   }
-  .notes-link {
-    font-size: 0.85rem;
-  }
   .stepper {
     gap: 20px;
   }
@@ -1186,7 +1164,7 @@ dialog p {
     width: 91%;
   }
   .app-head {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: 1fr;
     grid-template-rows: 62px 44px;
   }
   .stepper {
@@ -1350,10 +1328,6 @@ dialog p {
   .brand {
     gap: 4px;
     font-size: 1.06rem;
-  }
-  .notes-link {
-    gap: 5px;
-    font-size: 0.78rem;
   }
   .counts {
     display: none;

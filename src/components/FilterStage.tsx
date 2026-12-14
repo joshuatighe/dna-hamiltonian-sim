@@ -9,6 +9,7 @@ import {
 } from "../dna.ts";
 import { groupByPath, pathLabel, type PathGroup } from "../sim/pool.ts";
 import type { Particle, TubeSnapshot } from "../sim/tube.ts";
+import { FragmentInspector } from "./FragmentInspector.tsx";
 import { FragmentStrand } from "./FragmentStrand.tsx";
 import { FrozenTube } from "./FrozenTube.tsx";
 import { Icon } from "./Icon.tsx";
@@ -75,6 +76,7 @@ function GroupList({
 export function FilterStage({ graph, snapshot, onBack, onResult }: Props) {
   const [step, setStep] = useState(0);
   const [auto, setAuto] = useState(false);
+  const [hovered, setHovered] = useState<Particle | null>(null);
 
   // Keep the original particles throughout, including any duplicate paths.
   const stages = useMemo(() => {
@@ -87,13 +89,19 @@ export function FilterStage({ graph, snapshot, onBack, onResult }: Props) {
         (matches ? kept : removed).push(particle);
       }
       current = kept;
-      return { kept, removed };
+      return {
+        kept,
+        removed,
+        keptGroups: groupByPath(kept.map((p) => p.fragment)),
+        removedGroups: groupByPath(removed.map((p) => p.fragment)),
+      };
     });
   }, [snapshot, graph]);
 
   const done = step === FILTERS.length;
   const last = stages[step - 1];
   const remaining = last?.kept ?? snapshot.particles;
+  const inspected = hovered && remaining.includes(hovered) ? hovered : null;
   const totalRemoved = snapshot.particles.length - remaining.length;
 
   useEffect(() => {
@@ -148,40 +156,46 @@ export function FilterStage({ graph, snapshot, onBack, onResult }: Props) {
             </span>
             {last && <span>{totalRemoved.toLocaleString()} removed in total</span>}
           </div>
-          <FrozenTube snapshot={snapshot} kept={remaining} removed={last?.removed} step={step} />
+          <FrozenTube
+            snapshot={snapshot}
+            kept={remaining}
+            removed={last?.removed}
+            step={step}
+            hoverId={inspected?.id ?? null}
+            onInspect={setHovered}
+          />
         </section>
-        <ol className="filter-steps">
-          {FILTERS.map((filter, i) => {
-            const { kept, removed } = stages[i];
-            return (
-              <li key={filter.name} aria-current={step === i ? "step" : undefined}>
-                <h2>
-                  <span>0{i + 1}</span>
-                  {filter.name}
-                </h2>
-                <p>{filter.rule}</p>
-                {i < step && (
-                  <details>
-                    <summary>
-                      {kept.length.toLocaleString()} kept · {removed.length.toLocaleString()}{" "}
-                      removed
-                    </summary>
-                    <h4>Kept</h4>
-                    <GroupList
-                      groups={groupByPath(kept.map((p) => p.fragment))}
-                      empty="None kept."
-                    />
-                    <h4>Removed</h4>
-                    <GroupList
-                      groups={groupByPath(removed.map((p) => p.fragment))}
-                      empty="None removed."
-                    />
-                  </details>
-                )}
-              </li>
-            );
-          })}
-        </ol>
+        <aside className="tube-side filter-side">
+          <ol className="filter-steps">
+            {FILTERS.map((filter, i) => {
+              const { kept, removed, keptGroups, removedGroups } = stages[i];
+              return (
+                <li key={filter.name} aria-current={step === i ? "step" : undefined}>
+                  <h2>
+                    <span>0{i + 1}</span>
+                    {filter.name}
+                  </h2>
+                  <p>{filter.rule}</p>
+                  {i < step && (
+                    <details>
+                      <summary>
+                        {kept.length.toLocaleString()} kept · {removed.length.toLocaleString()}{" "}
+                        removed
+                      </summary>
+                      <h4>Kept</h4>
+                      <GroupList groups={keptGroups} empty="None kept." />
+                      <h4>Removed</h4>
+                      <GroupList groups={removedGroups} empty="None removed." />
+                    </details>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+          {remaining.length > 0 && (
+            <FragmentInspector graph={graph} fragment={inspected?.fragment ?? null} />
+          )}
+        </aside>
       </div>
     </>
   );

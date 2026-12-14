@@ -1,12 +1,11 @@
 import { Icon } from "./Icon.tsx";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { canJoin, fragmentToPath, Vertex, type Fragment, type Graph } from "../dna.ts";
+import { type Fragment } from "../dna.ts";
 import { SURVIVOR_COLOR, vertexColor } from "../sim/colors.ts";
 import type { GraphSetup } from "../sim/graphs.ts";
 import { drawTube } from "../sim/render.ts";
-import { strandCounts, TubeSim, type TubeSnapshot, type TubeStats } from "../sim/tube.ts";
-import { FragmentStrand } from "./FragmentStrand.tsx";
-import { PathChips } from "./PathChips.tsx";
+import { hitTest, strandCounts, TubeSim, type TubeSnapshot, type TubeStats } from "../sim/tube.ts";
+import { FragmentInspector } from "./FragmentInspector.tsx";
 
 const TUBE_HEIGHT = 540;
 const SPEEDS = [0.25, 0.5, 1, 2, 4, 8];
@@ -21,38 +20,6 @@ interface Props {
   speed: number;
   onSpeedChange: (s: number) => void;
   onFinish: (snapshot: TubeSnapshot) => void;
-}
-
-// What can stick to each end of a fragment, according to canJoin
-const endPartners = (f: Fragment, graph: Graph, side: "left" | "right") => {
-  const edges = graph.getAllEdges();
-  const end = side === "left" ? f[0] : f[f.length - 1];
-  if (end instanceof Vertex) {
-    const fits = edges.filter((e) => (side === "left" ? canJoin([e], f) : canJoin(f, [e])));
-    return fits.map((e) => `e${e.from.id}${e.to.id}`);
-  }
-  const fits = graph.vertices.filter((v) => (side === "left" ? canJoin([v], f) : canJoin(f, [v])));
-  return fits.map((v) => `v${v.id}`);
-};
-
-function EndInfo({ f, graph, side }: { f: Fragment; graph: Graph; side: "left" | "right" }) {
-  const end = side === "left" ? f[0] : f[f.length - 1];
-  const name = end instanceof Vertex ? `v${end.id}` : `e${end.from.id}${end.to.id}`;
-  const which = side === "left" ? "first" : "second";
-  const partners = endPartners(f, graph, side);
-  return (
-    <li>
-      <b>{side === "left" ? "Left" : "Right"} end:</b> {which} half of {name} (
-      {end instanceof Vertex ? "top" : "bottom"} strand) dangles.{" "}
-      {partners.length ? (
-        <>
-          Binds <code>{partners.join(", ")}</code>.
-        </>
-      ) : (
-        <span className="capped">Nothing in this graph binds here: capped.</span>
-      )}
-    </li>
-  );
 }
 
 function Sparkline({ values }: { values: number[] }) {
@@ -146,7 +113,7 @@ export function TubeStage({
       }
 
       const mouse = mouseRef.current;
-      const hit = mouse ? sim.hitTest(mouse.x, mouse.y) : null;
+      const hit = mouse ? hitTest(sim.particles, mouse.x, mouse.y) : null;
       const id = hit?.id ?? null;
       if (id !== hoverId) {
         hoverId = id;
@@ -347,25 +314,7 @@ export function TubeStage({
             </label>
           </section>
 
-          <section className="card inspector">
-            <h3>Inspector</h3>
-            {hovered ? (
-              <>
-                <div className="inspector-strand">
-                  <FragmentStrand fragment={hovered} half={14} strand={7} labels />
-                </div>
-                <div className="inspector-path">
-                  Path: <PathChips path={fragmentToPath(hovered)} size="sm" />
-                </div>
-                <ul className="inspector-ends">
-                  <EndInfo f={hovered} graph={graph} side="left" />
-                  <EndInfo f={hovered} graph={graph} side="right" />
-                </ul>
-              </>
-            ) : (
-              <p className="muted small">Point to a fragment to inspect its path and open ends.</p>
-            )}
-          </section>
+          <FragmentInspector fragment={hovered} graph={graph} />
         </aside>
       </div>
     </>
