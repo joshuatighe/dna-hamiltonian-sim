@@ -51,7 +51,7 @@ export function DotPool({ removedAt, order, revealed }: Props) {
         const s = removedAt[i];
         const x = (k % cols) * cell + cell / 2;
         const y = Math.floor(k / cols) * cell + cell / 2;
-        let color = "#c5d0e6";
+        let color = "#93958c";
         let alpha = 0.85;
         let radius = r;
         if (s < current) {

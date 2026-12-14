@@ -1,9 +1,9 @@
-import { canJoin, join, type Fragment } from "../dna.ts";
-import { vertexColor } from "../sim/colors.ts";
+import { useRef, useState } from "react";
+import type { Edge } from "../dna.ts";
+import { vertexColor, vertexInk } from "../sim/colors.ts";
 import { PRESETS, type GraphSetup, type PresetId } from "../sim/graphs.ts";
-import { FragmentStrand } from "./FragmentStrand.tsx";
 import { GraphDiagram } from "./GraphDiagram.tsx";
-import { SequenceView } from "./SequenceView.tsx";
+import { Icon } from "./Icon.tsx";
 
 interface Props {
   setup: GraphSetup;
@@ -11,131 +11,211 @@ interface Props {
   onNext: () => void;
 }
 
-// Build "start vertex + first edge out of it + that edge's target" with
-// dna.ts's own canJoin/join, to show how an edge splints two vertices.
-const demoFragment = (setup: GraphSetup): Fragment | null => {
-  const u = setup.graph.start;
-  const e = u.edges[0];
-  if (!e) return null;
-  const ue = canJoin([u], [e]) ? join([u], [e]) : null;
-  if (!ue || !canJoin(ue, [e.to])) return null;
-  return join(ue, [e.to]);
-};
+// Each column is one base. The two halves of the edge line up with the
+// corresponding vertex halves, including when the diagram scales down.
+function Bridge({ edge }: { edge: Edge }) {
+  const { from, to, strand } = edge;
+  return (
+    <svg
+      viewBox="0 0 400 114"
+      className="bridge"
+      role="img"
+      aria-label={`Edge from vertex ${from.id} to ${to.id} with paired bases`}
+    >
+      {[from, to].map((v, i) => (
+        <g key={v.id} fill={vertexInk(v.id)} textAnchor="middle">
+          <text x={100 + i * 200} y="14">
+            v{v.id}
+          </text>
+          <rect
+            x={2 + i * 200}
+            y="22"
+            width="196"
+            height="26"
+            rx="4"
+            fill={vertexColor(v.id)}
+            fillOpacity=".16"
+          />
+          <rect
+            x={101 + i * 100}
+            y="66"
+            width="98"
+            height="26"
+            rx="3"
+            fill={vertexColor(v.id)}
+            fillOpacity=".25"
+          />
+          {Array.from(v.strand.sequence, (base, j) => (
+            <text key={j} x={5 + i * 200 + j * 10} y="40">
+              {base}
+            </text>
+          ))}
+          {Array.from(i ? strand.secondHalf : strand.firstHalf, (base, j) => (
+            <g key={j} transform={`translate(${105 + i * 100 + j * 10},0)`}>
+              <path d="M0 50v14" stroke="currentColor" opacity=".42" />
+              <text y="84">{base}</text>
+            </g>
+          ))}
+        </g>
+      ))}
+      <text x="200" y="110" textAnchor="middle" fill="currentColor">
+        e{from.id}
+        {to.id}
+      </text>
+    </svg>
+  );
+}
 
-export function GraphStage({ setup, onPreset, onNext }: Props) {
+function Encoding({ setup }: { setup: GraphSetup }) {
   const { graph } = setup;
   const edges = graph.getAllEdges();
-  const demo = demoFragment(setup);
-  const preset = PRESETS.find((p) => p.id === setup.preset)!;
-
+  const [showEdges, setShowEdges] = useState(false);
+  const [selection, setSelection] = useState<Edge>();
+  const selected = selection && edges.includes(selection) ? selection : edges[0];
   return (
-    <div className="stage stage-graph">
-      <section className="card graph-card">
-        <header className="card-head">
-          <div>
-            <h2>The graph</h2>
-            <p className="muted">
-              Find a path from <b className="tag-start">START</b> to <b className="tag-end">END</b>{" "}
-              that visits every vertex exactly once, following the arrows.
-            </p>
-          </div>
-        </header>
-        <GraphDiagram setup={setup} />
-        <div className="preset-row">
-          {PRESETS.map((p) => (
-            <button
-              key={p.id}
-              className={`chip-btn ${p.id === setup.preset ? "chip-btn-active" : ""}`}
-              onClick={() => onPreset(p.id)}
-            >
-              {p.id === "random" && p.id === setup.preset ? "↻ Re-roll random" : p.name}
-            </button>
-          ))}
-        </div>
-        <p className="muted small">
-          {preset.blurb} {graph.vertices.length} vertices, {edges.length} edges.
-        </p>
-      </section>
-
-      <section className="card encode-card">
-        <header className="card-head">
-          <div>
-            <h2>Encoding it in DNA</h2>
-            <p className="muted">
-              Every vertex gets a random 20-base strand. An edge u→v is the complement of the{" "}
-              <i>second half of u</i> followed by the complement of the <i>first half of v</i>, so
-              it can only bridge those two vertices, end to end.
-            </p>
-          </div>
-        </header>
-
-        {demo && (
-          <div className="demo">
-            <div className="demo-strand">
-              <FragmentStrand fragment={demo} half={34} strand={12} labels />
-            </div>
-            <SequenceView fragment={demo} />
-            <p className="muted small">
-              Top row: vertex strands. Bottom row: edge strands, coloured by the two vertices they
-              bridge. The white bristles are dangling half-strands, sticky ends still waiting for a
-              partner.
-            </p>
-          </div>
-        )}
-
-        <div className="strand-tables">
-          <div>
-            <h3>Vertex strands</h3>
-            <ul className="strand-list">
-              {graph.vertices.map((v) => (
-                <li key={v.id}>
-                  <span className="swatch" style={{ background: vertexColor(v.id) }} />
+    <section className="encoding">
+      <h2>DNA encoding</h2>
+      <p>
+        Each vertex gets a random 20-base strand. An edge pairs with the second half of one vertex
+        and the first half of the next.
+      </p>
+      <Bridge edge={selected} />
+      <div className="strand-tabs" role="group" aria-label="Strands">
+        <button aria-pressed={!showEdges} onClick={() => setShowEdges(false)}>
+          Vertices <span>{graph.vertices.length}</span>
+        </button>
+        <button aria-pressed={showEdges} onClick={() => setShowEdges(true)}>
+          Edges <span>{edges.length}</span>
+        </button>
+      </div>
+      <ul className="strand-list" key={showEdges ? "edges" : "vertices"}>
+        {showEdges
+          ? edges.map((e, i) => (
+              <li key={i}>
+                <button
+                  aria-pressed={e === selected}
+                  onClick={() => setSelection(e)}
+                  title="Inspect this edge"
+                >
                   <span className="strand-name">
-                    v{v.id}
-                    {v === graph.start && <em className="tag-start"> start</em>}
-                    {v === graph.end && <em className="tag-end"> end</em>}
-                  </span>
-                  <code>
-                    {v.strand.firstHalf}
-                    <span className="half-sep">·</span>
-                    {v.strand.secondHalf}
-                  </code>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <h3>Edge strands</h3>
-            <ul className="strand-list strand-list-scroll">
-              {edges.map((e, i) => (
-                <li key={i}>
-                  <span
-                    className="swatch swatch-split"
-                    style={{
-                      background: `linear-gradient(90deg, ${vertexColor(e.from.id)} 50%, ${vertexColor(e.to.id)} 50%)`,
-                    }}
-                  />
-                  <span className="strand-name">
+                    <span className="split">
+                      <i style={{ background: vertexColor(e.from.id) }} />
+                      <i style={{ background: vertexColor(e.to.id) }} />
+                    </span>
                     e{e.from.id}
                     {e.to.id}
                   </span>
                   <code>
                     {e.strand.firstHalf}
-                    <span className="half-sep">·</span>
+                    <span>·</span>
                     {e.strand.secondHalf}
                   </code>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+                  <small>
+                    {e.from.id} → {e.to.id}
+                  </small>
+                </button>
+              </li>
+            ))
+          : graph.vertices.map((v) => (
+              <li key={v.id} className="vertex-row">
+                <span className="strand-name">
+                  <i className="swatch" style={{ background: vertexColor(v.id) }} />v{v.id}
+                </span>
+                <code>
+                  {v.strand.firstHalf}
+                  <span>·</span>
+                  {v.strand.secondHalf}
+                </code>
+                <small>{v === graph.start ? "Start" : v === graph.end ? "End" : ""}</small>
+              </li>
+            ))}
+      </ul>
+    </section>
+  );
+}
 
-        <div className="card-actions">
-          <button className="btn btn-primary" onClick={onNext}>
-            Pour into the tube →
-          </button>
+export function GraphStage({ setup, onPreset, onNext }: Props) {
+  const { graph, preset } = setup;
+  const expanded = useRef<HTMLDialogElement>(null);
+  const current = PRESETS.find((p) => p.id === preset)!;
+  return (
+    <>
+      <div className="stage-head">
+        <div>
+          <h1>Graph setup</h1>
+          <p>
+            Find a Hamiltonian path from {graph.start.id} to {graph.end.id} that visits every vertex
+            exactly once.
+          </p>
         </div>
-      </section>
-    </div>
+        <button className="btn btn-primary" onClick={onNext}>
+          Pour into tube <Icon name="arrow" />
+        </button>
+      </div>
+      <div className="stage stage-graph">
+        <section className="graph-card">
+          <div className="graph-tools">
+            <label className="preset">
+              <Icon name="graph" />
+              <select
+                aria-label="Graph preset"
+                value={preset}
+                onChange={(e) => onPreset(e.target.value as PresetId)}
+              >
+                {PRESETS.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+              <Icon name="chevron" size={16} />
+            </label>
+            <button
+              className="tool"
+              onClick={() => onPreset(preset)}
+              title={preset === "random" ? "Generate new graph" : "Regenerate DNA sequences"}
+            >
+              <Icon name="refresh" size={16} />
+            </button>
+            <span className="toolbar-spacer" />
+            <span className="counts">
+              {graph.vertices.length} vertices <span>·</span> {graph.getAllEdges().length} edges
+            </span>
+            <button
+              className="tool"
+              aria-label="Expand graph"
+              onClick={() => expanded.current?.showModal()}
+            >
+              <Icon name="expand" />
+            </button>
+          </div>
+          <div className="plot">
+            <GraphDiagram setup={setup} />
+          </div>
+          <div className="caption">
+            <Icon name="info" size={16} />
+            {current.blurb}
+          </div>
+          <dialog className="graph-dialog" ref={expanded} aria-label="Expanded graph">
+            <div className="dialog-head">
+              <h2>
+                {current.name} · {graph.vertices.length} vertices
+              </h2>
+              <button
+                className="tool"
+                aria-label="Close graph"
+                onClick={() => expanded.current?.close()}
+              >
+                <Icon name="close" />
+              </button>
+            </div>
+            <div className="plot">
+              <GraphDiagram setup={setup} />
+            </div>
+          </dialog>
+        </section>
+        <Encoding key={preset} setup={setup} />
+      </div>
+    </>
   );
 }

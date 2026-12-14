@@ -29,19 +29,18 @@ export const VIEW_H = 340;
 export const PRESETS: { id: PresetId; name: string; blurb: string }[] = [
   {
     id: "warmup",
-    name: "Warm-up · 5 vertices",
-    blurb: "Small and forgiving. Good for a first run.",
+    name: "Warm-up",
+    blurb: "A small graph with a loop and several shortcuts.",
   },
   {
     id: "adleman",
-    name: "Adleman-style · 7 vertices",
-    blurb:
-      "Seven vertices, as in Adleman's 1994 experiment, with traps: a shortcut, a loop and a skip.",
+    name: "Adleman-style",
+    blurb: "Inspired by Adleman’s 1994 experiment. Watch for the loop between 2 and 3.",
   },
   {
     id: "random",
-    name: "Random · 6 vertices",
-    blurb: "A fresh random graph with a hidden Hamiltonian path. Re-roll for another.",
+    name: "Random",
+    blurb: "This random graph has at least one Hamiltonian path.",
   },
 ];
 
@@ -86,9 +85,9 @@ const warmup = () =>
     ],
     [
       { x: 60, y: 170 },
-      { x: 300, y: 285 },
-      { x: 400, y: 60 },
-      { x: 200, y: 60 },
+      { x: 218, y: 63 },
+      { x: 380, y: 170 },
+      { x: 218, y: 277 },
       { x: 540, y: 170 },
     ],
   );
@@ -110,13 +109,13 @@ const adleman = () =>
       [4, 6],
     ],
     [
-      { x: 50, y: 170 },
-      { x: 170, y: 290 },
-      { x: 430, y: 60 },
-      { x: 300, y: 235 },
-      { x: 200, y: 70 },
-      { x: 440, y: 280 },
-      { x: 550, y: 170 },
+      { x: 55, y: 170 },
+      { x: 175, y: 64 },
+      { x: 175, y: 276 },
+      { x: 300, y: 170 },
+      { x: 425, y: 64 },
+      { x: 425, y: 276 },
+      { x: 545, y: 170 },
     ],
   );
 

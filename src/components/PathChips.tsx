@@ -9,7 +9,13 @@ export function PathChips({ path, size = "md" }: { path: Vertex[]; size?: "sm" |
       {path.map((v, i) => (
         <span key={i} className="path-chip-wrap">
           {i > 0 && <span className="path-arrow">→</span>}
-          <span className="path-chip" style={{ background: vertexColor(v.id) }}>
+          <span
+            className="path-chip"
+            style={{
+              background: `color-mix(in srgb, ${vertexColor(v.id)} 32%, white)`,
+              border: `1px solid ${vertexColor(v.id)}`,
+            }}
+          >
             {v.id}
           </span>
         </span>

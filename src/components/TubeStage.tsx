@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { Icon } from "./Icon.tsx";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { canJoin, fragmentToPath, Vertex, type Fragment, type Graph } from "../dna.ts";
 import { SURVIVOR_COLOR, vertexColor } from "../sim/colors.ts";
 import type { GraphSetup } from "../sim/graphs.ts";
@@ -188,6 +189,11 @@ export function TubeStage({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  const inspect = (e: PointerEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    mouseRef.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  };
+
   const finish = () => {
     const sim = simRef.current;
     if (sim) onFinish(sim.fragments());
@@ -198,161 +204,168 @@ export function TubeStage({
   const histMax = stats ? Math.max(1, ...stats.histogram) : 1;
 
   return (
-    <div className="stage stage-tube">
-      <section className="card tube-card">
-        <div className="tube-toolbar">
-          <button className="btn btn-icon" onClick={() => setPlaying((p) => !p)} title="Space">
-            {playing ? "❚❚ Pause" : "▶ Play"}
-          </button>
-          <div className="segmented" role="group" aria-label="Speed">
-            {SPEEDS.map((s) => (
+    <>
+      <div className="stage-head">
+        <div>
+          <h1>Reaction tube</h1>
+          <p>
+            Watch fragments join as they collide. Stop the simulation when you’re ready to filter.
+          </p>
+        </div>
+        <button className="btn btn-primary" onClick={finish}>
+          Stop &amp; filter <Icon name="arrow" />
+        </button>
+      </div>
+      <div className="stage stage-tube">
+        <section className="card tube-card">
+          <div className="tube-toolbar">
+            <button className="btn btn-icon" onClick={() => setPlaying((p) => !p)} title="Space">
+              <Icon name={playing ? "pause" : "play"} size={16} />
+              {playing ? "Pause" : "Play"}
+            </button>
+            <div className="segmented speed-control" role="group" aria-label="Speed">
+              {SPEEDS.map((s) => (
+                <button key={s} aria-pressed={s === speed} onClick={() => onSpeedChange(s)}>
+                  {s < 1 ? `${s === 0.25 ? "¼" : "½"}×` : `${s}×`}
+                </button>
+              ))}
+            </div>
+            <label className="slider">
+              <span>
+                Copies <b>{copies}</b>
+              </span>
+              <input
+                type="range"
+                min={10}
+                max={300}
+                step={10}
+                value={copies}
+                onChange={(e) => onCopiesChange(Number(e.target.value))}
+              />
+            </label>
+            <div className="segmented" role="group" aria-label="Mix">
               <button
-                key={s}
-                className={s === speed ? "seg-active" : ""}
-                onClick={() => onSpeedChange(s)}
+                aria-pressed={balanced}
+                onClick={() => onBalancedChange(true)}
+                title="Each vertex strand gets copies × max(in-degree, out-degree)"
               >
-                {s < 1 ? `${s === 0.25 ? "¼" : "½"}×` : `${s}×`}
+                Balanced mix
               </button>
+              <button
+                aria-pressed={!balanced}
+                onClick={() => onBalancedChange(false)}
+                title="Every vertex and edge strand gets the same number of copies"
+              >
+                Equal copies
+              </button>
+            </div>
+            <button className="btn btn-ghost" onClick={() => setRefill((r) => r + 1)}>
+              <Icon name="refresh" size={15} />
+              Refill
+            </button>
+          </div>
+
+          <div
+            className="tube-glass"
+            ref={wrapRef}
+            onPointerMove={inspect}
+            onPointerLeave={(e) => {
+              if (e.pointerType === "mouse") mouseRef.current = null;
+            }}
+            onPointerDown={inspect}
+          >
+            <canvas ref={canvasRef} style={{ height: TUBE_HEIGHT }} />
+            {settled && (
+              <div className="tube-banner">No recent joins. This is a good time to filter.</div>
+            )}
+            {!playing && <div className="tube-paused">paused</div>}
+          </div>
+
+          <div className="tube-legend">
+            {graph.vertices.map((v) => (
+              <span key={v.id} className="legend-item">
+                <span className="swatch" style={{ background: vertexColor(v.id) }} />v{v.id}
+                {v === graph.start && " (start)"}
+                {v === graph.end && " (end)"}
+                <span className="muted"> ×{counts.vertex.get(v)}</span>
+              </span>
             ))}
-          </div>
-          <label className="slider">
-            <span>
-              Copies <b>{copies}</b>
+            <span className="legend-item muted">
+              edges ×{counts.edge} each · {counts.total.toLocaleString()} strands poured in
             </span>
-            <input
-              type="range"
-              min={10}
-              max={300}
-              step={10}
-              value={copies}
-              onChange={(e) => onCopiesChange(Number(e.target.value))}
-            />
-          </label>
-          <div className="segmented" role="group" aria-label="Mix">
-            <button
-              className={balanced ? "seg-active" : ""}
-              onClick={() => onBalancedChange(true)}
-              title="Each vertex strand gets copies × max(in-degree, out-degree)"
-            >
-              Balanced mix
-            </button>
-            <button
-              className={!balanced ? "seg-active" : ""}
-              onClick={() => onBalancedChange(false)}
-              title="Every vertex and edge strand gets the same number of copies"
-            >
-              Equal copies
-            </button>
           </div>
-          <button className="btn btn-ghost" onClick={() => setRefill((r) => r + 1)}>
-            ↺ Refill
-          </button>
-          <div className="toolbar-spacer" />
-          <button className="btn btn-primary" onClick={finish}>
-            Stop &amp; filter →
-          </button>
-        </div>
-
-        <div
-          className="tube-glass"
-          ref={wrapRef}
-          onMouseMove={(e) => {
-            const r = e.currentTarget.getBoundingClientRect();
-            mouseRef.current = { x: e.clientX - r.left, y: e.clientY - r.top };
-          }}
-          onMouseLeave={() => (mouseRef.current = null)}
-        >
-          <canvas ref={canvasRef} style={{ height: TUBE_HEIGHT }} />
-          {settled && (
-            <div className="tube-banner">
-              No joins in a while. The tube may have settled: a good time to filter.
-            </div>
-          )}
-          {!playing && <div className="tube-paused">paused</div>}
-        </div>
-
-        <div className="tube-legend">
-          {graph.vertices.map((v) => (
-            <span key={v.id} className="legend-item">
-              <span className="swatch" style={{ background: vertexColor(v.id) }} />v{v.id}
-              {v === graph.start && " (start)"}
-              {v === graph.end && " (end)"}
-              <span className="muted"> ×{counts.vertex.get(v)}</span>
-            </span>
-          ))}
-          <span className="legend-item muted">
-            edges ×{counts.edge} each · {counts.total.toLocaleString()} strands poured in
-          </span>
-        </div>
-      </section>
-
-      <aside className="tube-side">
-        <section className="card stat-card">
-          <div className="stat-grid">
-            <div className="stat">
-              <span className="stat-value">{stats?.fragments.toLocaleString() ?? "—"}</span>
-              <span className="stat-label">fragments in tube</span>
-            </div>
-            <div className="stat">
-              <span className="stat-value">{stats?.joins.toLocaleString() ?? "—"}</span>
-              <span className="stat-label">joins so far</span>
-            </div>
-            <div className="stat">
-              <span className="stat-value">{stats?.longest ?? "—"}</span>
-              <span className="stat-label">most vertices in one</span>
-            </div>
-            <div className="stat">
-              <span className="stat-value">{stats?.recentJoins ?? "—"}</span>
-              <span className="stat-label">recent joins</span>
-            </div>
-          </div>
-          <Sparkline values={spark} />
-          <p className="muted small">Fragments over time: falls as pieces anneal.</p>
         </section>
 
-        <section className="card">
-          <h3>Fragment lengths</h3>
-          <div className="histogram">
-            {stats?.histogram.map((count, i) => (
-              <div key={i} className={`hist-col ${i === V ? "hist-target" : ""}`}>
-                <div className="hist-bar-wrap">
-                  <div className="hist-bar" style={{ height: `${(count / histMax) * 100}%` }} />
+        <aside className="tube-side">
+          <section className="card stat-card">
+            <div className="stat-grid">
+              <div className="stat">
+                <span className="stat-value">{stats?.fragments.toLocaleString() ?? "—"}</span>
+                <span className="stat-label">fragments in tube</span>
+              </div>
+              <div className="stat">
+                <span className="stat-value">{stats?.joins.toLocaleString() ?? "—"}</span>
+                <span className="stat-label">joins so far</span>
+              </div>
+              <div className="stat">
+                <span className="stat-value">{stats?.longest ?? "—"}</span>
+                <span className="stat-label">most vertices in one</span>
+              </div>
+              <div className="stat">
+                <span className="stat-value">{stats?.recentJoins ?? "—"}</span>
+                <span className="stat-label">recent joins</span>
+              </div>
+            </div>
+            <Sparkline values={spark} />
+            <p className="muted small">Fragments remaining over time</p>
+          </section>
+
+          <section className="card">
+            <h3>Fragment lengths</h3>
+            <div className="histogram">
+              {stats?.histogram.map((count, i) => (
+                <div key={i} className={`hist-col ${i === V ? "hist-target" : ""}`}>
+                  <div className="hist-bar-wrap">
+                    <div className="hist-bar" style={{ height: `${(count / histMax) * 100}%` }} />
+                  </div>
+                  <span className="hist-count">{count}</span>
+                  <span className="hist-label">{i > V ? `>${V}` : i}</span>
                 </div>
-                <span className="hist-count">{count}</span>
-                <span className="hist-label">{i > V ? `>${V}` : i}</span>
-              </div>
-            ))}
-          </div>
-          <p className="muted small">Vertices per fragment. A Hamiltonian path has exactly {V}.</p>
-          <label className="toggle">
-            <input type="checkbox" checked={peek} onChange={(e) => setPeek(e.target.checked)} />
-            <span>
-              Peek: glow fragments that are already full paths{" "}
-              {peek && <b style={{ color: SURVIVOR_COLOR }}>({stats?.complete ?? 0} in tube)</b>}
-            </span>
-          </label>
-        </section>
+              ))}
+            </div>
+            <p className="muted small">
+              Vertices per fragment. A Hamiltonian path has exactly {V}.
+            </p>
+            <label className="toggle">
+              <input type="checkbox" checked={peek} onChange={(e) => setPeek(e.target.checked)} />
+              <span>
+                Peek at complete paths{" "}
+                {peek && <b style={{ color: SURVIVOR_COLOR }}>({stats?.complete ?? 0} in tube)</b>}
+              </span>
+            </label>
+          </section>
 
-        <section className="card inspector">
-          <h3>Inspector</h3>
-          {hovered ? (
-            <>
-              <div className="inspector-strand">
-                <FragmentStrand fragment={hovered} half={14} strand={7} labels />
-              </div>
-              <div className="inspector-path">
-                Path: <PathChips path={fragmentToPath(hovered)} size="sm" />
-              </div>
-              <ul className="inspector-ends">
-                <EndInfo f={hovered} graph={graph} side="left" />
-                <EndInfo f={hovered} graph={graph} side="right" />
-              </ul>
-            </>
-          ) : (
-            <p className="muted small">Hover over a fragment in the tube to inspect it.</p>
-          )}
-        </section>
-      </aside>
-    </div>
+          <section className="card inspector">
+            <h3>Inspector</h3>
+            {hovered ? (
+              <>
+                <div className="inspector-strand">
+                  <FragmentStrand fragment={hovered} half={14} strand={7} labels />
+                </div>
+                <div className="inspector-path">
+                  Path: <PathChips path={fragmentToPath(hovered)} size="sm" />
+                </div>
+                <ul className="inspector-ends">
+                  <EndInfo f={hovered} graph={graph} side="left" />
+                  <EndInfo f={hovered} graph={graph} side="right" />
+                </ul>
+              </>
+            ) : (
+              <p className="muted small">Point to a fragment to inspect its path and open ends.</p>
+            )}
+          </section>
+        </aside>
+      </div>
+    </>
   );
 }

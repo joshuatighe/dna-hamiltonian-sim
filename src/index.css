@@ -1,77 +1,88 @@
 :root {
-  --bg: #090d1a;
-  --bg-2: #0e1426;
-  --panel: #121a2f;
-  --panel-2: #172038;
-  --border: #233052;
-  --border-2: #2f3d66;
-  --text: #e7ecf7;
-  --muted: #8d99b8;
-  --accent: #63e6be;
-  --accent-2: #74c0fc;
-  --start: #63e6be;
-  --end: #ffa8a8;
-  --radius: 14px;
-  --mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
-
-  color-scheme: dark;
-  font-family: Inter, "SF Pro Text", system-ui, -apple-system, "Segoe UI", sans-serif;
-  font-size: 15px;
-  line-height: 1.5;
+  --paper: #f8f8f5;
+  --surface: #fff;
+  --text: #222320;
+  --muted: #646660;
+  --rule: #dcded7;
+  --soft: #efefea;
+  --accent: #ca4021;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --serif: "Iowan Old Style", "Times New Roman", serif;
+  font:
+    15px/1.5 "Helvetica Neue",
+    Helvetica,
+    Arial,
+    sans-serif;
   color: var(--text);
-  background: var(--bg);
+  background: var(--paper);
   -webkit-font-smoothing: antialiased;
 }
 
 * {
   box-sizing: border-box;
 }
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  background:
-    radial-gradient(1200px 600px at 10% -10%, rgba(116, 192, 252, 0.08), transparent 60%),
-    radial-gradient(900px 500px at 100% 0%, rgba(99, 230, 190, 0.07), transparent 60%), var(--bg);
-}
-
+body,
 h1,
 h2,
 h3,
-h4 {
+h4,
+p {
   margin: 0;
-  font-weight: 650;
-  letter-spacing: -0.01em;
 }
-
-h2 {
-  font-size: 1.15rem;
+h1 {
+  font: 400 clamp(2.5rem, 4vw, 3.6rem)/1.04 var(--serif);
+  letter-spacing: -0.045em;
 }
-
-h3 {
-  font-size: 0.95rem;
-  margin-bottom: 8px;
-}
-
+h2,
+h3,
 h4 {
-  font-size: 0.85rem;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  font-weight: 600;
+}
+h2 {
+  font-size: 1.3rem;
+}
+h3 {
+  font-size: 1.06rem;
+  margin-bottom: 10px;
+}
+h4 {
+  font-size: 0.92rem;
   margin-bottom: 6px;
 }
-
 p {
-  margin: 6px 0;
+  color: var(--muted);
 }
-
 code,
 pre {
   font-family: var(--mono);
 }
-
-code {
-  font-size: 0.85em;
-}
-
-button {
-  font: inherit;
+button,
+select {
   color: inherit;
+  background: none;
+  font: inherit;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}
+button,
+select,
+input {
+  accent-color: var(--accent);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+svg {
+  flex-shrink: 0;
+}
+::selection {
+  background: #f6d7c8;
+  color: var(--text);
 }

@@ -7,22 +7,19 @@ interface Props {
 }
 
 export function Stepper({ stage, reachable, onSelect }: Props) {
-  const current = STAGES.findIndex((s) => s.id === stage);
   return (
-    <nav className="stepper">
+    <nav className="stepper" aria-label="Experiment stages">
       {STAGES.map((s, i) => (
         <button
           key={s.id}
-          className={`step ${s.id === stage ? "step-active" : ""} ${i < current ? "step-done" : ""}`}
+          className={`step ${s.id === stage ? "step-active" : ""}`}
+          aria-current={s.id === stage ? "step" : undefined}
           disabled={!reachable[s.id]}
           onClick={() => onSelect(s.id)}
           title={s.hint}
         >
-          <span className="step-num">{i + 1}</span>
-          <span className="step-text">
-            <span className="step-label">{s.label}</span>
-            <span className="step-hint">{s.hint}</span>
-          </span>
+          <span className="step-num">0{i + 1}</span>
+          {s.label}
         </button>
       ))}
     </nav>

@@ -78,7 +78,7 @@ export const drawTube = (
     const s = Math.sin(p.angle) * dpr;
     ctx.setTransform(c, s, -s, c, p.x * dpr, p.y * dpr);
     if (peek && p.complete) {
-      ctx.fillStyle = "rgba(99, 230, 190, 0.3)";
+      ctx.fillStyle = "rgba(255, 255, 255, 0.36)";
       ctx.fillRect(-p.len / 2 - 4, boxTop - 4, p.len + 8, boxH + 8);
     }
     drawFragment(ctx, p.fragment);

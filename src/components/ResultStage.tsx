@@ -1,6 +1,7 @@
+import { Icon } from "./Icon.tsx";
 import { useState } from "react";
 import type { Fragment } from "../dna.ts";
-import { vertexColor } from "../sim/colors.ts";
+import { vertexInk } from "../sim/colors.ts";
 import type { GraphSetup } from "../sim/graphs.ts";
 import { groupByPath } from "../sim/pool.ts";
 import { FragmentStrand } from "./FragmentStrand.tsx";
@@ -36,7 +37,7 @@ export function ResultStage({
       <div className="stage stage-result">
         <section className="card empty-card">
           <div className="empty-icon">∅</div>
-          <h2>Nothing survived</h2>
+          <h1>No paths survived</h1>
           <p className="muted">
             None of the {poolSize.toLocaleString()} fragments made it through all three filters. The
             tube never assembled a Hamiltonian path. This happens: each vertex has several edges to
@@ -58,7 +59,7 @@ export function ResultStage({
           </ul>
           <div className="card-actions">
             <button className="btn btn-ghost" onClick={onBackToTube}>
-              ← Back to tube
+              Back to tube
             </button>
             <button className="btn btn-primary" onClick={onMoreCopies}>
               Try again with {Math.min(300, copies * 2)} copies
@@ -81,15 +82,13 @@ export function ResultStage({
 
   return (
     <div className="stage stage-result">
-      <section className="card result-hero">
+      <section className="result-hero">
         <div className="result-hero-text">
-          <span className="eyebrow">Hamiltonian path found</span>
+          <h1>Hamiltonian path found</h1>
           <PathChips path={group.path} size="lg" />
           <p className="muted">
             {survivors.length.toLocaleString()} of {poolSize.toLocaleString()} fragments survived
-            {groups.length > 1 ? `, spelling ${groups.length} different paths` : ""}.{" "}
-            {group.fragments.length}{" "}
-            {group.fragments.length === 1 ? "molecule spells" : "molecules spell"} this one.
+            {groups.length > 1 ? `, spelling ${groups.length} different paths` : ""}.
           </p>
           {groups.length > 1 && (
             <div className="preset-row">
@@ -106,14 +105,15 @@ export function ResultStage({
           )}
           <div className="card-actions left">
             <button className="btn btn-ghost" onClick={onBackToTube}>
-              ↺ Run the tube again
+              <Icon name="refresh" size={16} />
+              Run again
             </button>
             <button className="btn btn-ghost" onClick={onRestart}>
               Try another graph
             </button>
           </div>
         </div>
-        <div className="result-graph">
+        <div className="result-graph plot">
           <GraphDiagram key={group.key} setup={setup} highlight={group.path} />
         </div>
       </section>
@@ -121,8 +121,7 @@ export function ResultStage({
       <section className="card">
         <h2>The molecule</h2>
         <p className="muted">
-          A surviving double strand, straight out of the tube. Dangling edge halves at the ends are
-          possible: PCR would trim them, and the filters only look at the vertices.
+          Each edge on the bottom strand connects two consecutive vertices on the top strand.
         </p>
         <div className="result-strand">
           <FragmentStrand fragment={group.representative} half={40} strand={14} labels />
@@ -133,20 +132,20 @@ export function ResultStage({
       <section className="card">
         <div className="readout-head">
           <div>
-            <h2>Read-out</h2>
+            <h2>Sequence readout</h2>
             <p className="muted">
-              The top strand, {readout.length} bases: each vertex's 20-mer in path order. Adleman
-              read the order with "graduated PCR", one primer pair per vertex, and checked the band
-              lengths.
+              The top strand contains {readout.length} bases, with 20 bases for each vertex in path
+              order.
             </p>
           </div>
           <button className="btn" onClick={copy}>
-            {copied ? "Copied ✓" : "Copy sequence"}
+            <Icon name="copy" size={16} />
+            {copied ? "Copied" : "Copy sequence"}
           </button>
         </div>
         <p className="readout">
           {group.path.map((v, i) => (
-            <span key={i} style={{ color: vertexColor(v.id) }} title={`v${v.id}`}>
+            <span key={i} style={{ color: vertexInk(v.id) }} title={`v${v.id}`}>
               {v.strand.sequence}
             </span>
           ))}

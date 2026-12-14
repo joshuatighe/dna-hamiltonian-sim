@@ -1,3 +1,4 @@
+import { Icon } from "./Icon.tsx";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   fragmentToPath,
@@ -9,7 +10,7 @@ import {
   type Graph,
   type Vertex,
 } from "../dna.ts";
-import { FILTER_COLORS, SURVIVOR_COLOR, vertexColor } from "../sim/colors.ts";
+import { FILTER_COLORS, SURVIVOR_COLOR, vertexColor, vertexInk } from "../sim/colors.ts";
 import { groupByPath, pathLabel, type PathGroup } from "../sim/pool.ts";
 import { DotPool } from "./DotPool.tsx";
 import { FragmentStrand } from "./FragmentStrand.tsx";
@@ -18,7 +19,6 @@ import { GelView } from "./GelView.tsx";
 interface FilterSpec {
   lab: string;
   short: string;
-  fnName: string;
   test: (path: Vertex[], graph: Graph) => boolean;
   labText: string;
   modelText: string;
@@ -29,7 +29,6 @@ const FILTERS: FilterSpec[] = [
   {
     lab: "PCR amplification",
     short: "start & end",
-    fnName: "startAndEndVertexCorrect",
     test: startAndEndVertexCorrect,
     labText:
       "Add two primers: one matching the start vertex, one complementary to the end vertex. Each PCR cycle doubles only molecules that run from start to end. After 30 cycles everything else is a trace.",
@@ -38,7 +37,6 @@ const FILTERS: FilterSpec[] = [
   {
     lab: "Gel electrophoresis",
     short: "length",
-    fnName: "hasCorrectLength",
     test: hasCorrectLength,
     labText:
       "Load the PCR product into an agarose gel and apply a voltage. DNA is negatively charged and crawls toward the + pole; short molecules move fastest. Cut out the band at n × 20 bp.",
@@ -47,7 +45,6 @@ const FILTERS: FilterSpec[] = [
   {
     lab: "Affinity purification",
     short: "every vertex",
-    fnName: "visitsEveryVertex",
     test: visitsEveryVertex,
     labText:
       "Melt the DNA into single strands. For each vertex in turn, pass it over magnetic beads carrying that vertex's complement and keep what sticks. A strand that survives every round contains every vertex.",
@@ -107,11 +104,11 @@ function Primers({ graph }: { graph: Graph }) {
     <div className="primers">
       <div>
         <span className="primer-label">forward primer = v{graph.start.id}</span>
-        <code style={{ color: vertexColor(graph.start.id) }}>{graph.start.strand.sequence}</code>
+        <code style={{ color: vertexInk(graph.start.id) }}>{graph.start.strand.sequence}</code>
       </div>
       <div>
         <span className="primer-label">reverse primer = complement of v{graph.end.id}</span>
-        <code style={{ color: vertexColor(graph.end.id) }}>
+        <code style={{ color: vertexInk(graph.end.id) }}>
           {getComplimentary(graph.end.strand.sequence)}
         </code>
       </div>
@@ -183,132 +180,138 @@ export function FilterStage({ graph, pool, onBack, onResult }: Props) {
   ];
 
   return (
-    <div className="stage stage-filter">
-      <section className="card funnel-card">
-        <div className="funnel">
-          <div className="funnel-step">
-            <span className="funnel-num">{run.counts[0].toLocaleString()}</span>
-            <span className="funnel-label">in the tube</span>
-          </div>
-          {FILTERS.map((f, s) => (
-            <div key={s} className="funnel-pair">
-              <span className="funnel-arrow" style={{ color: FILTER_COLORS[s] }}>
-                →<span className="funnel-arrow-label">{f.lab.split(" ")[0]}</span>
-              </span>
-              <div className={`funnel-step ${s < revealed ? "" : "funnel-pending"}`}>
-                <span
-                  className="funnel-num"
-                  style={{
-                    color:
-                      s === 2 && s < revealed
-                        ? run.counts[3] > 0
-                          ? SURVIVOR_COLOR
-                          : "var(--end)"
-                        : undefined,
-                  }}
-                >
-                  {s < revealed ? run.counts[s + 1].toLocaleString() : "?"}
-                </span>
-                <span className="funnel-label">{f.short}</span>
-              </div>
-            </div>
-          ))}
-          <div className="toolbar-spacer" />
-          <div className="funnel-actions">
-            <button className="btn btn-ghost" onClick={onBack}>
-              ← Back to tube
-            </button>
-            {!done && (
-              <>
-                <button className="btn" onClick={() => setAuto(true)} disabled={auto}>
-                  Run all
-                </button>
-                <button
-                  className="btn btn-primary"
-                  onClick={() => setRevealed((r) => r + 1)}
-                  disabled={auto}
-                >
-                  Run {FILTERS[revealed].lab.split(" ")[0]} ▶
-                </button>
-              </>
-            )}
-            {done && (
-              <button className="btn btn-primary" onClick={() => onResult(survivors)}>
-                See the result →
-              </button>
-            )}
-          </div>
+    <>
+      <div className="stage-head">
+        <div>
+          <h1>Filter fragments</h1>
+          <p>Keep paths with the right endpoints, length and set of vertices.</p>
         </div>
-
-        <DotPool removedAt={run.removedAt} order={run.order} revealed={revealed} />
-        <div className="dot-legend">
-          <span>
-            <i className="dot" style={{ background: "#c5d0e6" }} /> one fragment
-          </span>
-          {FILTERS.map((f, s) => (
-            <span key={s} className={s < revealed ? "" : "muted"}>
-              <i className="dot" style={{ background: FILTER_COLORS[s] }} /> removed by {f.lab}
-              {s < revealed && ` (${run.stages[s].removed.length.toLocaleString()})`}
-            </span>
-          ))}
+        <div className="funnel-actions">
+          <button className="btn btn-ghost" onClick={onBack}>
+            Back to tube
+          </button>
+          {!done && (
+            <>
+              <button className="btn" onClick={() => setAuto(true)} disabled={auto}>
+                Run all
+              </button>
+              <button
+                className="btn btn-primary"
+                onClick={() => setRevealed((r) => r + 1)}
+                disabled={auto}
+              >
+                Run {FILTERS[revealed].lab.split(" ")[0]} <Icon name="arrow" />
+              </button>
+            </>
+          )}
           {done && (
-            <span>
-              <i className="dot" style={{ background: SURVIVOR_COLOR }} /> survivor (
-              {survivors.length})
-            </span>
+            <button className="btn btn-primary" onClick={() => onResult(survivors)}>
+              See result <Icon name="arrow" />
+            </button>
           )}
         </div>
-      </section>
-
-      <div className="filter-cards">
-        {FILTERS.map((f, s) => {
-          const active = s < revealed;
-          const stage = run.stages[s];
-          return (
-            <section
-              key={s}
-              className={`card filter-card ${active ? "filter-card-on" : "filter-card-off"}`}
-              style={{ ["--filter" as string]: FILTER_COLORS[s] }}
-            >
-              <header className="filter-head">
-                <span className="filter-num">{s + 1}</span>
-                <div>
-                  <h2>{f.lab}</h2>
-                  <code className="fn-name">{f.fnName}(path, graph)</code>
-                </div>
-                {active && (
-                  <span className="filter-counts">
-                    {run.counts[s].toLocaleString()} → <b>{run.counts[s + 1].toLocaleString()}</b>
-                  </span>
-                )}
-              </header>
-              <p className="lab-text">{f.labText}</p>
-              <p className="model-text">
-                <b>In the model:</b> {f.modelText}
-              </p>
-              <div className="filter-visual">{visuals[s]}</div>
-              {active ? (
-                <div className="filter-lists">
-                  <div>
-                    <h4 style={{ color: FILTER_COLORS[s] }}>
-                      Removed · {stage.removed.length.toLocaleString()}
-                    </h4>
-                    <GroupList groups={stage.removedGroups} empty="Nothing removed." />
-                  </div>
-                  <div>
-                    <h4 style={{ color: s === 2 ? SURVIVOR_COLOR : undefined }}>
-                      Kept · {stage.kept.length.toLocaleString()}
-                    </h4>
-                    <GroupList groups={stage.keptGroups} limit={4} empty="Nothing left." />
-                  </div>
-                </div>
-              ) : (
-                <p className="muted small filter-wait">Waiting for the previous step…</p>
-              )}
-            </section>
-          );
-        })}
       </div>
-    </div>
+      <div className="stage stage-filter">
+        <section className="card funnel-card">
+          <div className="funnel">
+            <div className="funnel-step">
+              <span className="funnel-num">{run.counts[0].toLocaleString()}</span>
+              <span className="funnel-label">in the tube</span>
+            </div>
+            {FILTERS.map((f, s) => (
+              <div key={s} className="funnel-pair">
+                <span className="funnel-arrow" style={{ color: FILTER_COLORS[s] }}>
+                  →<span className="funnel-arrow-label">{f.lab.split(" ")[0]}</span>
+                </span>
+                <div className={`funnel-step ${s < revealed ? "" : "funnel-pending"}`}>
+                  <span
+                    className="funnel-num"
+                    style={{
+                      color:
+                        s === 2 && s < revealed
+                          ? run.counts[3] > 0
+                            ? SURVIVOR_COLOR
+                            : "var(--accent)"
+                          : undefined,
+                    }}
+                  >
+                    {s < revealed ? run.counts[s + 1].toLocaleString() : "?"}
+                  </span>
+                  <span className="funnel-label">{f.short}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <DotPool removedAt={run.removedAt} order={run.order} revealed={revealed} />
+          <div className="dot-legend">
+            <span>
+              <i className="dot" style={{ background: "#93958c" }} /> one fragment
+            </span>
+            {FILTERS.map((f, s) => (
+              <span key={s} className={s < revealed ? "" : "muted"}>
+                <i className="dot" style={{ background: FILTER_COLORS[s] }} /> removed by {f.lab}
+                {s < revealed && ` (${run.stages[s].removed.length.toLocaleString()})`}
+              </span>
+            ))}
+            {done && (
+              <span>
+                <i className="dot" style={{ background: SURVIVOR_COLOR }} /> survivor (
+                {survivors.length})
+              </span>
+            )}
+          </div>
+        </section>
+
+        <div className="filter-cards">
+          {FILTERS.map((f, s) => {
+            const active = s < revealed;
+            const stage = run.stages[s];
+            return (
+              <section
+                key={s}
+                className={`card filter-card ${active ? "filter-card-on" : "filter-card-off"}`}
+                style={{ ["--filter" as string]: FILTER_COLORS[s] }}
+              >
+                <header className="filter-head">
+                  <span className="filter-num">{s + 1}</span>
+                  <h2>{f.lab}</h2>
+                  {active && (
+                    <span className="filter-counts">
+                      {run.counts[s].toLocaleString()} → <b>{run.counts[s + 1].toLocaleString()}</b>
+                    </span>
+                  )}
+                </header>
+                <p className="lab-text">{f.labText}</p>
+                <p className="model-text">
+                  <b>In the model:</b> {f.modelText}
+                </p>
+                <div className="filter-visual">{visuals[s]}</div>
+                {active ? (
+                  <div className="filter-lists">
+                    <div>
+                      <h4 style={{ color: FILTER_COLORS[s] }}>
+                        Removed · {stage.removed.length.toLocaleString()}
+                      </h4>
+                      <GroupList groups={stage.removedGroups} empty="Nothing removed." />
+                    </div>
+                    <div>
+                      <h4 style={{ color: s === 2 ? SURVIVOR_COLOR : undefined }}>
+                        Kept · {stage.kept.length.toLocaleString()}
+                      </h4>
+                      <GroupList groups={stage.keptGroups} limit={4} empty="Nothing left." />
+                    </div>
+                  </div>
+                ) : (
+                  <p className="muted small filter-wait">
+                    {s === revealed ? "Ready to run" : "Waiting for the previous step…"}
+                  </p>
+                )}
+              </section>
+            );
+          })}
+        </div>
+      </div>
+    </>
   );
 }
